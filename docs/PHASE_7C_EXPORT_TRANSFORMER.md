@@ -2,9 +2,9 @@
 
 **Status:** ⏳ PLANNED  
 **Parent Phase:** Phase 7 - Node.js CLI Utilities  
-**Duration:** 7 days (estimated)  
+**Duration:** 7 days (estimated, across 6 sub-phases with testing gates)  
 **Dependencies:** Phase 7A complete (CLI Foundation established), Phase 7B complete (Photo Finder for filter integration)  
-**Goal:** Build a universal, extensible tool for selecting markers/photos in SnapSpot exports and applying actions to the selection — both as a rich browser UI and a scriptable CLI
+**Goal:** Build a universal, extensible browser-based tool for selecting markers/photos in SnapSpot exports and applying actions to the selection
 
 ---
 
@@ -27,7 +27,7 @@ The architecture is **plugin-based** — adding a new filter or action is ~15–
 | Dropped from original design | Reason |
 |---|---|
 | Marker splitting | Creates stacked markers that SnapSpot PWA can't yet navigate. Revisit when PWA has stacked marker UI. |
-| Separate CLI "command builder" UI | The browser UI **is** the tool. CLI exists for scripting/automation, not as a secondary interface. |
+| Full CLI with all flags | Browser UI is the primary interface. CLI exists only as a thin preset-runner for batch operations — it loads a preset JSON exported from the browser, no flag-based filter/action configuration. |
 | Placeholder transforms (renameMap, removeMap, setCustomMetadata) | These become natural actions in the new model — no need for placeholders. |
 | Format transformation to other apps | Future phase (7F+). Architecture supports it via plugin system. |
 
@@ -234,14 +234,15 @@ Both filters and actions are defined as simple objects in a registry. Adding a n
 - [ ] `tools/export-transformer/photo-finder-integration.js` — Invoke photo-finder programmatically and parse internal manifest format
 - [ ] `tools/export-transformer/styles.css` — Layout, tree styling, map container, details panel
 
-### CLI Tool (`cli/tools/export-transformer/`)
-
-- [ ] `cli/tools/export-transformer/export-transformer.js` — CLI entry point with filter/action flags
-- [ ] `cli/tools/export-transformer/README.md` — CLI usage and examples
-
 ### Shared Module
 
-- [ ] `core/export-transformer/selection-engine.js` — Framework-agnostic selection + filter + action engine (used by both browser UI and CLI)
+- [ ] `core/export-transformer/selection-engine.js` — Framework-agnostic selection + filter + action engine (no DOM, no Node.js specifics)
+- [ ] `core/export-transformer/preset-format.js` — Preset JSON schema, serializer, and deserializer (shared by browser UI export and CLI import)
+
+### CLI Tool (`cli/tools/export-transformer/`)
+
+- [ ] `cli/tools/export-transformer/export-transformer.js` — Thin preset-runner (~100 lines): loads preset JSON, applies to export(s), supports glob patterns, `--dry-run`, `--backup`
+- [ ] `cli/tools/export-transformer/README.md` — CLI usage and preset format reference
 
 ---
 
@@ -249,7 +250,7 @@ Both filters and actions are defined as simple objects in a registry. Adding a n
 
 ### 7C.1 Core Selection Engine (`core/export-transformer/`)
 
-This is the framework-agnostic engine shared by both browser UI and CLI. No DOM, no Node.js specifics.
+This is the framework-agnostic engine. No DOM, no Node.js specifics — pure JavaScript data operations. Runs in the browser but could be reused elsewhere.
 
 - [ ] **`selection-engine.js` — SelectionState class:**
   - [ ] `selectedMarkerIds` — `Set<string>`, single source of truth
@@ -383,6 +384,7 @@ This is the framework-agnostic engine shared by both browser UI and CLI. No DOM,
 - [ ] Confirmation dialog for destructive actions (shows what will be removed)
 - [ ] Success/error feedback after action execution
 - [ ] Undo support (restore from backup)
+- [ ] "Export Preset" button — downloads current filter + action configuration as a JSON preset file for CLI batch use
 
 ### 7C.8 Browser UI — Integration & Polish
 
@@ -419,52 +421,12 @@ This is the framework-agnostic engine shared by both browser UI and CLI. No DOM,
   - [ ] Responsive collapse to stacked layout below 1280px (with warning)
   - [ ] Transition animations for selection state changes
 
-### 7C.9 CLI Tool
-
-- [ ] **`export-transformer.js`:**
-  - [ ] Import `core/export-transformer/selection-engine.js`
-  - [ ] Import `cli/shared/export-loader.js`, `export-writer.js`
-  - [ ] Import `cli/shared/report-generator.js`
-
-- [ ] **CLI flags:**
-  - [ ] `--export <path>` — Export file to transform
-  - [ ] `--filter <id> <params...>` — Apply a filter (repeatable, filters are AND-ed)
-    - [ ] `--filter dateRange --from 2026-01-01 --to 2026-06-01`
-    - [ ] `--filter textSearch --query "Front" --field description`
-    - [ ] `--filter missingPhotos --search <dir>` — Run Photo Finder in background, search directory for photos
-    - [ ] `--filter missingPhotos --manifest <path>` — Use existing Photo Finder manifest JSON file
-    - [ ] `--filter noPhotos`
-    - [ ] `--filter hasEmbeddedData`
-  - [ ] `--action <id> <params...>` — Apply an action to filtered selection (repeatable, sequential)
-    - [ ] `--action deleteMarkers`
-    - [ ] `--action removePhotoData`
-    - [ ] `--action extractPhotos --output ./photos --scheme by-map`
-    - [ ] `--action renameMarkers --find "Old" --replace "New"`
-  - [ ] `--select-all` — Select all markers (no filter needed)
-  - [ ] `--backup` — Create .bak before modifying
-  - [ ] `--dry-run` — Preview only, no modifications
-  - [ ] `--output <path>` — Save modified export to different location
-  - [ ] `--report <path>` — Save transformation report
-
-- [ ] **CLI behavior:**
-  - [ ] If no `--select-all` and no `--filter`, error: "No selection criteria specified"
-  - [ ] Filters combine with AND logic
-  - [ ] Actions execute in order
-  - [ ] Dry-run shows what would happen
-  - [ ] Report shows before/after counts
-
-### 7C.10 Documentation & Testing
-
-- [ ] **`README.md` (CLI tool):**
-  - [ ] Tool overview and design philosophy
-  - [ ] CLI mode examples for common tasks
-  - [ ] All filter references with examples
-  - [ ] All action references with examples
-  - [ ] Photo-finder integration guide
-  - [ ] Safety features (backups, dry-run)
-  - [ ] Troubleshooting section
+### 7C.9 Documentation & Testing
 
 - [ ] **Unit tests (`core/export-transformer/__tests__/`):**
+  - [ ] `test-runner.html` — Copy from `shared/test-runner-template.html`, update title
+  - [ ] `tests.js` — Import from `../../../shared/test-framework.js`, use `assert` API (`equal`, `closeTo`, `throws`, `isTrue`, `isFalse`, `isNull`)
+  - [ ] Follow the `shared/test-template.js` pattern: named suites with `{ name, tests: [{ name, run() }] }`
   - [ ] Selection state operations (select, deselect, toggle, selectAll, clearAll)
   - [ ] Filter registration and application (all 6 built-in filters)
   - [ ] Action registration and execution (all 4 built-in actions)
@@ -490,6 +452,323 @@ This is the framework-agnostic engine shared by both browser UI and CLI. No DOM,
   - [ ] Export save and backup creation
   - [ ] Configuration pre-population
   - [ ] Responsive layout at 1280px and 1920px
+
+### 7C.10 CLI Preset Runner (`cli/tools/export-transformer/`)
+
+The CLI is a thin wrapper (~100 lines) that takes a preset JSON (exported from the browser UI) and applies it to one or more export files. No flag-based filter/action configuration — all logic lives in the shared engine.
+
+- [ ] **`export-transformer.js`:**
+  - [ ] `--export <path|pattern>` — Export file(s) to transform (supports glob)
+  - [ ] `--preset <path>` — Preset JSON file (exported from browser UI's "Export Preset" button)
+  - [ ] `--backup` — Create .bak before modifying each file
+  - [ ] `--dry-run` — Preview only, show what would change
+  - [ ] `--output <dir>` — Save modified exports to different directory
+  - [ ] Imports `core/export-transformer/selection-engine.js` and `core/export-transformer/preset-format.js`
+  - [ ] Imports `cli/shared/export-loader.js`, `export-writer.js`, `report-generator.js`
+  - [ ] Workflow: load preset → for each export file → apply filters → apply actions → save → report
+
+- [ ] **`preset-format.js` (shared module):**
+  - [ ] JSON schema for preset files
+  - [ ] `serializePreset(filters, actions, options)` — Browser UI calls this to generate the preset JSON
+  - [ ] `deserializePreset(json)` — CLI calls this to parse and validate a preset file
+  - [ ] Preset JSON structure:
+    ```json
+    {
+      "version": "1.0",
+      "filters": [
+        { "id": "missingPhotos", "config": { "manifest": "./manifest.json" } },
+        { "id": "dateRange", "config": { "from": "2026-05-01", "to": "2026-05-31" } }
+      ],
+      "actions": [
+        { "id": "deleteMarkers" },
+        { "id": "removePhotoData" }
+      ],
+      "options": { "backup": true }
+    }
+    ```
+
+- [ ] **`README.md` (CLI tool):**
+  - [ ] How to export a preset from the browser UI
+  - [ ] CLI usage with examples
+  - [ ] Preset JSON format reference
+  - [ ] Batch processing examples
+
+---
+
+## Implementation Order & Testing Gates
+
+> **Critical rule:** Do NOT proceed to the next sub-phase until the current sub-phase passes all its tests. Each gate requires manual verification before continuing.
+
+### Sub-Phase 7C-A: Core Engine & Unit Tests *(~1 day)*
+
+**Builds:** `core/export-transformer/selection-engine.js`, all filter/action plugins, photo-finder manifest parser, unit test runner.
+
+**Files created:**
+- `core/export-transformer/selection-engine.js`
+- `core/export-transformer/__tests__/test-runner.html` (copy from `shared/test-runner-template.html`)
+- `core/export-transformer/__tests__/tests.js` (using `shared/test-framework.js` assert API)
+
+**What should work at this gate:**
+- SelectionState: select, deselect, toggle, selectAll, clearAll
+- All 6 filter plugins return correct marker IDs for given inputs
+- All 4 action plugins modify export data correctly
+- Filter AND combination returns intersection
+- Action chaining works sequentially
+- Photo-finder manifest JSON parsed correctly into lookup map
+- Plugin registration works (can add custom filter/action at runtime)
+
+**How to test (automated):**
+- Run `core/export-transformer/__tests__/test-runner.html` in browser (uses `shared/test-framework.js` — `TestRunner`, `assert.equal`, `assert.closeTo`, `assert.throws`, etc.)
+- Test file imports from `'../../../shared/test-framework.js'` (standard pattern per `shared/test-template.js`)
+- All unit tests must pass (0 failures)
+- Test with mock export data: 10 markers with varied dates, descriptions, photo counts, imageData states
+
+**How to test (manual):**
+- Feed the `missingPhotos` filter a mock manifest with known missing/found photos, verify it identifies the correct markers
+- Run `deleteMarkers` action, verify export still passes `lib/snapspot-data/validator.js` after modification
+- Run `removePhotoData`, verify `imageData` is `undefined` but all other photo properties remain
+
+> **⛔ GATE 7C-A: All unit tests pass + manual verification of filter/action correctness. Do not proceed to 7C-B until this gate is cleared.**
+
+---
+
+### Sub-Phase 7C-B: Shell + Tree View + Details Panel *(~1.5 days)*
+
+**Builds:** `index.html` layout shell, `tree-view.js`, `details-panel.js`, `selection.js` (wires SelectionState to DOM).
+
+**Files created:**
+- `tools/export-transformer/index.html`
+- `tools/export-transformer/ui-controller.js` (partial: file loading + tree wiring)
+- `tools/export-transformer/tree-view.js`
+- `tools/export-transformer/details-panel.js`
+- `tools/export-transformer/selection.js`
+- `tools/export-transformer/styles.css` (partial: layout + tree + details)
+
+**What should work at this gate:**
+- Load a real export JSON via drag-drop or file picker
+- Tree renders: Export → Map → Markers (collapsed) → Photos (expand to see)
+- Expand/collapse individual markers
+- "Expand All" / "Collapse All" buttons
+- Check a marker → selection count badge updates
+- Check the map → all markers selected
+- Check the export → everything selected
+- Tri-state checkboxes (none/some/all)
+- Click a marker in tree → details panel shows: ID, x/y, createdDate, photo count, sizes
+- Click a photo in tree → details panel shows: ID, filename, fileSize, imageHash, markerId
+- Nothing selected → details shows export summary (version, counts, total size)
+- Copy-to-clipboard works for IDs and paths
+- Status badges appear correctly (! for missing photos, clip for no-embedded-data)
+
+**How to test (manual):**
+1. Load your real `Kaart Caestert` export — verify tree shows correct marker count and all descriptions
+2. Load a small export (5 markers) — verify all markers visible and expandable
+3. Load a large export (200+ markers) — verify performance, virtual scrolling if needed
+4. Expand 3 different markers — verify photos shown with correct filenames and sizes
+5. Check 2 markers, verify selection count says "2"
+6. Click each marker — verify details panel updates with correct data
+7. Copy a marker ID — paste in text editor, verify it matches
+
+> **⛔ GATE 7C-B: Tree renders correctly for 3 exports of different sizes. Details panel shows correct data. Selection count updates correctly. No map yet — do not proceed to 7C-C until this gate is cleared.**
+
+---
+
+### Sub-Phase 7C-C: Map View + Selection Sync *(~1.5 days)*
+
+**Builds:** `map-view.js` wrapping CanvasRenderer, two-way sync between map ↔ tree ↔ details.
+
+**Files created/modified:**
+- `tools/export-transformer/map-view.js`
+- `tools/export-transformer/ui-controller.js` (map wiring + sync logic)
+- `tools/export-transformer/styles.css` (map container)
+
+**What should work at this gate:**
+- Load export → map renders with markers at correct pixel positions
+- Pan and zoom the map (via CanvasRenderer)
+- Markers stay correctly positioned during pan/zoom (onRedraw callback)
+- Click a marker on the map → tree scrolls to it and highlights, details update
+- Shift+click markers → multi-select, both tree and map reflect selection
+- Click a marker in tree → map pans/scrolls to center on that marker
+- Check a marker in tree → map shows it as selected (blue fill)
+- Hover a marker on map → tooltip with description + photo count
+- All 4 visual states render correctly:
+  - Normal: semi-transparent primary color dot
+  - Filter match: brighter, larger dot (test by temporarily hardcoding a filter match)
+  - Selected: blue fill (#2563eb) with white border
+  - Missing photos: red ring (#dc2626), 2px border
+
+**How to test (manual):**
+1. Load your real export — verify markers appear at sensible positions on the map
+2. Pan to a corner and zoom in — markers should track correctly
+3. Click 5 different markers on the map — verify tree highlights each one
+4. Shift+click 3 markers — verify all 3 show as selected in both tree and map
+5. Click a marker in the tree — verify map centers on it
+6. Test densely clustered markers — verify you can still click individual markers
+7. Test marker near map edges — verify click detection works at boundaries
+
+> **⛔ GATE 7C-C (highest risk): Map markers render correctly at all zoom levels. Click selection syncs bidirectionally between map and tree. All 4 visual states render correctly. Test with exports that have clustered markers and edge-positioned markers. Do not proceed to 7C-D until this gate is cleared.**
+
+---
+
+### Sub-Phase 7C-D: Filter Bar + Photo-Finder Integration *(~1 day)*
+
+**Builds:** Filter bar UI (auto-generated from plugin configs), wire filters to SelectionState, photo-finder background invocation + manifest loading.
+
+**Files created/modified:**
+- `tools/export-transformer/filters.js` (filter UI generation)
+- `tools/export-transformer/photo-finder-integration.js`
+- `tools/export-transformer/ui-controller.js` (filter wiring)
+- `tools/export-transformer/index.html` (filter bar markup)
+- `tools/export-transformer/styles.css` (filter bar)
+
+**What should work at this gate:**
+- Filter bar renders with all 6 filters, each showing its config UI from plugin schema
+- Date range: two date inputs, "Apply" filters markers, "Clear" resets
+- Text search: type "Front", matching markers highlighted on map + tree
+- "No Photos" checkbox → markers with 0 photos highlighted
+- "Has Embedded Data" checkbox → markers with imageData highlighted
+- Photo-finder "Run" button:
+  - Prompts for search directory (pre-filled from config)
+  - Shows progress while scanning
+  - On completion: missing-photo markers get red rings on map, warning badges in tree
+  - Filter summary updates: "X of Y markers have missing photos"
+- Photo-finder "Load Manifest": drag-drop a JSON manifest, same result as running
+- "Select Matching" → replaces current selection with filter results
+- "+ Add to Selection" → adds filter results to existing selection
+- Filter combination: date + text + missing photos → AND logic, intersection shown
+- Result count always visible: "12 of 45 markers match"
+
+**How to test (manual):**
+1. Apply date range filter — manually verify 2-3 markers match/don't match
+2. Apply text search — type a description you know exists, verify only that marker highlighted
+3. Apply "No Photos" filter — verify markers with 0 photos are the ones highlighted
+4. Run Photo-Finder on your real export with your real photos directory:
+   - Verify found/missing counts look reasonable
+   - Manually check 2-3 markers marked as "missing" — are their photos actually missing?
+   - Manually check 2-3 markers marked as "found" — are their photos actually on disk?
+5. Load a saved manifest JSON — verify same result
+6. Combine date + text + missing filters — verify intersection is correct
+7. "Select Matching" then "Add to Selection" with another filter — verify cumulative selection
+
+> **⛔ GATE 7C-D: All 6 filters work individually. Photo-Finder integration works (both run and load manifest). Filter combinations produce correct AND results. "Select Matching" and "Add to Selection" both work. Do not proceed to 7C-E until this gate is cleared.**
+
+---
+
+### Sub-Phase 7C-E: Action Bar + Save Workflow *(~1 day)*
+
+**Builds:** Action bar UI, confirmation dialogs, action execution pipeline, export save with backup, undo.
+
+**Files created/modified:**
+- `tools/export-transformer/actions.js` (action UI + execution)
+- `tools/export-transformer/ui-controller.js` (action wiring, save workflow)
+- `tools/export-transformer/index.html` (action bar, confirmation modal)
+- `tools/export-transformer/styles.css` (action bar, modal)
+
+**What should work at this gate:**
+- Action buttons rendered from action registry, disabled when nothing selected
+- Selection summary: "5 markers selected · 12 photos affected"
+- Delete: confirmation dialog shows what will be removed → execute → markers gone from tree + map
+- Remove Photo Data: confirmation → imageData stripped, metadata kept → verify in details panel
+- Extract Photos: select output dir + scheme → JPEG files created → hash verification passes
+- Rename Markers: apply find-replace → descriptions updated in tree + details
+- Chain actions: filter → select → delete → save → reload → changes persisted
+- "Save Export" button:
+  - Auto-creates `.bak` backup before overwriting
+  - Saves via `lib/snapspot-data/writer.js`
+  - Validation before save (export must pass validator)
+- "Download Export" button: download modified export as new file
+- Undo: restore from `.bak`, tree + map revert to previous state
+- Success/error feedback toast messages after each action
+
+**How to test (manual):**
+> **⚠️ Use COPIES of your real export files for this gate. Do not test on originals.**
+
+1. **Full Workflow 1 (Primary Use Case):**
+   - Load copy of `Kaart Caestert` export
+   - Run Photo-Finder
+   - Select all markers with missing photos
+   - Delete them
+   - Save
+   - Reload → verify deleted markers are gone
+   - Verify saved export passes validation
+
+2. **Full Workflow 2 (Extract + Strip):**
+   - Load copy of export
+   - Select all markers
+   - Extract photos → verify JPEG files created, open one to confirm it's valid
+   - Remove photo data → verify imageData stripped in details panel
+   - Save → verify file size significantly reduced
+   - Reload → verify photo metadata remains (filename, hash, etc.)
+
+3. **Undo test:**
+   - Load export, delete 3 markers, save
+   - Reload → deleted markers gone
+   - Restore from .bak → reload → deleted markers back
+
+4. **Rename test:**
+   - Select 2 markers → rename "Front" → "Main"
+   - Verify descriptions updated in tree + details
+   - Save + reload → verify persisted
+
+5. **Edge cases:**
+   - Delete all markers → export should still be valid (empty markers array)
+   - Extract photos to directory that doesn't exist → auto-create
+   - Try to save without modifications → should be a no-op or warn
+
+> **⛔ GATE 7C-E (full integration): All 5 example workflows from phase doc pass. Modified exports pass validation. Backup/undo works. Photos extract correctly with hash verification. This is the most important gate — do not proceed to 7C-F until all workflows pass.**
+
+---
+
+### Sub-Phase 7C-F: CLI Preset Runner + Polish *(~0.5 day)*
+
+**Builds:** Thin CLI preset runner, preset format module, final CSS polish, launcher integration, lint pass.
+
+**Files created/modified:**
+- `core/export-transformer/preset-format.js`
+- `cli/tools/export-transformer/export-transformer.js`
+- `cli/tools/export-transformer/README.md`
+- `tools/export-transformer/styles.css` (animations, edge cases)
+- `index.html` (add Export Transformer tile to launcher)
+
+**What should work at this gate:**
+- "Export Preset" button in browser UI downloads a valid preset JSON
+- CLI loads preset JSON and applies it to a single export file
+- CLI supports glob patterns for batch processing
+- `--dry-run` shows preview without modifying files
+- `--backup` creates .bak before modifying
+- CLI behavior matches browser UI behavior for the same preset
+- All transitions smooth (selection changes, panel resizes, tree expand/collapse)
+- Layout works at 1280px, 1440px, and 1920px without horizontal scroll
+- Export Transformer tile added to the main launcher page (`index.html`)
+- `npm run lint` passes with 0 errors on all new files
+
+**How to test (manual):**
+1. In browser UI: configure filters + actions → "Export Preset" → downloads `my-cleanup.json`
+2. Run CLI: `node export-transformer.js --export "./exports/*.json" --preset ./my-cleanup.json --dry-run`
+3. Verify dry-run output matches expectation
+4. Run without `--dry-run` → verify all files modified correctly
+5. Compare CLI output vs browser UI behavior for the same preset
+6. Open launcher → Export Transformer tile visible and clickable
+7. Resize browser between 1280px–1920px → layout adapts
+8. `npm run lint` → 0 errors
+
+> **⛔ GATE 7C-F (final): Preset export/import round-trips correctly. CLI batch processes multiple exports. Layout works at all supported widths. Launcher tile present. Lint passes. Phase 7C complete.**
+
+---
+
+## Testing Gates Summary
+
+| Gate | Sub-Phase | Risk | Key Verification |
+|---|---|---|---|
+| **7C-A** | Core Engine | Low | All unit tests pass using `shared/test-framework.js`. Filters/actions correct on mock data. |
+| **7C-B** | Tree + Details | Low | Tree renders for 3 export sizes. Selection count works. Details accurate. |
+| **7C-C** | Map + Sync | **Medium** | Markers at correct positions. Click sync bidirectional. All visual states. |
+| **7C-D** | Filters | Medium | All 6 filters work. Photo-finder integration works. Combinations correct. |
+| **7C-E** | Actions + Save | **Medium** | All 5 workflows pass end-to-end. Backup/undo works. Validation passes. |
+| **7C-F** | CLI + Polish | Low | Preset round-trip works. CLI batch processes exports. Layout + lint. |
+
+**Testing framework:** All unit tests use the existing `shared/test-framework.js` (`TestRunner`, `assert` API). Test HTML runner uses `shared/test-runner-template.html`. Test files follow the pattern in `shared/test-template.js`.
+
+**If a gate fails:** Fix issues within that sub-phase before proceeding. Do not accumulate bugs across sub-phases — the later the bug is found, the harder it is to trace.
 
 ---
 
@@ -518,13 +797,13 @@ This is the framework-agnostic engine shared by both browser UI and CLI. No DOM,
 - [ ] Configuration paths pre-populate
 - [ ] Layout works at 1280px+
 
-### CLI Tool
-- [ ] All filter flags parse correctly
-- [ ] All action flags parse correctly
+### CLI Preset Runner
+- [ ] "Export Preset" button in browser UI downloads valid preset JSON
+- [ ] CLI loads preset and applies to single export correctly
+- [ ] CLI supports glob patterns for batch processing
 - [ ] `--dry-run` shows accurate preview
-- [ ] `--backup` creates .bak file
+- [ ] `--backup` creates .bak before modifying
 - [ ] Modified exports pass validation
-- [ ] Batch processing (glob patterns) works
 
 ### Photo Data Removal
 - [ ] Strips only `imageData` property
@@ -601,37 +880,14 @@ This is the framework-agnostic engine shared by both browser UI and CLI. No DOM,
 4. Delete selected -> clean up markers that were never documented
 ```
 
-### Workflow 5: CLI Automation
+### Workflow 5: Chain Multiple Actions
 
-```bash
-# Delete all markers with missing photos (run Photo Finder in background)
-node export-transformer.js \
-  --export "./exports/*.json" \
-  --filter missingPhotos --search ./my-photos \
-  --action deleteMarkers \
-  --backup --output ./cleaned/
-
-# Delete markers with missing photos (using existing manifest)
-node export-transformer.js \
-  --export my-site.json \
-  --filter missingPhotos --manifest ./photo-finder-manifest.json \
-  --action deleteMarkers \
-  --backup
-
-# Extract photos for all markers, then strip imageData (lightweight export)
-node export-transformer.js \
-  --export my-site.json \
-  --select-all \
-  --action extractPhotos --output ./photos --scheme by-marker-description \
-  --action removePhotoData \
-  --backup
-
-# Remove markers older than a date (preview first)
-node export-transformer.js \
-  --export my-site.json \
-  --filter dateRange --to 2026-01-01 \
-  --action deleteMarkers \
-  --dry-run
+```
+1. Load export
+2. Select all markers (checkbox at export level)
+3. Click "Extract Photos" -> choose output directory and scheme
+4. Click "Remove Photo Data" -> strips imageData from all photos
+5. Save export -> result: lightweight export + organized photo files
 ```
 
 ---
