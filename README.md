@@ -96,7 +96,7 @@ There are no packaged release archives yet, so run from the cloned folder (or do
 The launcher:
 - Auto-detects Node.js or Python on your system
 - Starts a local HTTP server on port 8081 (port 8080 would collide with the main SnapSpot PWA service worker)
-- Opens `http://localhost:8081` in your default browser
+- Waits until the server responds, then opens `http://localhost:8081` in a **new browser window** (falls back to a normal tab if your default browser cannot be resolved)
 - Shows a clear error message if neither runtime is installed
 
 ### 3. Alternative: start a server manually

@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   which adds v1.2/v1.3 support plus metadata and marker type definitions
 
 ### Changed
+- `START.bat` now waits until the local server accepts connections and opens the
+  utilities in a new browser window instead of a tab (no more refreshing at startup)
 - Synced `lib/` from main SnapSpot (`ff88428`, lib content from `940b06e`)
 - README refreshed to match the current browser + CLI tool set
 - Migrated to standalone repository from main SnapSpot repo
