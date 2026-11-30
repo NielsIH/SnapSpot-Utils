@@ -7,7 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Map Migrator (and the CLI tools) rejected recent SnapSpot exports with
+  `Unsupported export version: 1.3` - `lib/` was synced from the main SnapSpot repo,
+  which adds v1.2/v1.3 support plus metadata and marker type definitions
+
 ### Changed
+- Synced `lib/` from main SnapSpot (`ff88428`, lib content from `940b06e`)
+- README refreshed to match the current browser + CLI tool set
 - Migrated to standalone repository from main SnapSpot repo
 - Added one-click launcher scripts (START.bat and start.sh)
 

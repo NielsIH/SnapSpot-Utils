@@ -22,7 +22,7 @@ Start the suite with `START.bat` / `start.sh`, or serve the repo and open [index
 | 🗺️ [Map Migrator](tools/map-migrator/index.html) | Transform marker coordinates between maps using reference point alignment (Replace and Merge modes). | ✅ Available |
 | 📸 [Photo Finder](tools/photo-finder-ui/index.html) | Generate the Photo Finder CLI command and view its report/log in the browser. | ✅ Available |
 | 📦 [Organizer](tools/organizer-ui/index.html) | Generate the Organizer CLI command to build archives with export and original photos. | ✅ Available |
-| 🧪 [Test Runner](tests/test-runner.html) | Run all browser test suites (93 tests). | ✅ Available |
+| 🧪 [Test Runner](tests/test-runner.html) | Run all browser test suites (97 tests). | ✅ Available |
 | 🔄 Format Converter | Export to GeoJSON, CSV, KML. | ⏳ Planned |
 | ⚡ Batch Processor | Bulk operations on multiple maps. | ⏳ Planned |
 | 📊 Data Analyzer | Statistics and visualizations. | ⏳ Planned |
@@ -214,9 +214,10 @@ snapspot-utils/
 The `lib/` directory contains shared code libraries synced from the [main SnapSpot repository](https://github.com/NielsIH/SnapSpot). These libraries handle data parsing, image processing, and storage operations.
 
 **Sync Status:**
-- **Last Sync:** 2026-02-03 (Initial standalone repo creation)
+- **Last Sync:** 2026-11-30 (main @ `ff88428`; lib content last changed in `940b06e`, 2026-06-17)
 - **Source Commit:** [NielsIH/SnapSpot@main](https://github.com/NielsIH/SnapSpot)
 - **Sync Method:** Manual copy
+- **Export formats:** v1.1, v1.2 and v1.3 (incl. metadata definitions/values and marker type definitions)
 
 **When to Sync:**
 - Bug fixes in data parsing or validation
@@ -300,7 +301,7 @@ For detailed troubleshooting guidance, see the full [Troubleshooting Guide](docs
 | 7E | CLI testing & polish | ⏳ Planned |
 | — | Browser configuration system | ✅ Complete |
 
-**Browser tests:** 93 passing (44 + 22 + 27)  
+**Browser tests:** 97 passing (45 + 25 + 27)  
 **CLI tests:** manual verification only; no automated CLI test suite yet
 
 ---
