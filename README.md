@@ -1,16 +1,31 @@
 # SnapSpot Utilities Suite
 
-**Desktop tools for advanced SnapSpot data operations**
+**Desktop tools and CLI utilities for advanced SnapSpot data operations**
 
-Version 1.0.0 | [Documentation](docs/) | [SnapSpot Main App](https://github.com/NielsIH/SnapSpot)
+Version 1.0.0 | [Documentation](docs/) | [Changelog](CHANGELOG.md) | [SnapSpot Main App](https://github.com/NielsIH/SnapSpot)
 
 ---
 
 ## Overview
 
-SnapSpot Utilities is a collection of browser-based desktop tools for advanced operations on SnapSpot data. These utilities complement the main SnapSpot PWA with specialized features optimized for desktop workflows.
+SnapSpot Utilities is a suite for advanced operations on SnapSpot data. It combines browser-based desktop tools (no installation, no build step) with a Node.js CLI for batch operations that need direct file system access. Both complement the main SnapSpot PWA.
 
-### Current Tools
+All tools share the same core: transformation math in `core/`, SnapSpot format handling in `core/formats/`, and the synced SnapSpot libraries in `lib/`.
+
+### Browser Tools
+
+Start the suite with `START.bat` / `start.sh`, or serve the repo and open [index.html](index.html).
+
+| Tool | Description | Status |
+|------|-------------|--------|
+| ⚙️ [Configuration](tools/config/index.html) | Save default export, photo, output, and organizer paths in the browser (localStorage); export/import config as JSON. | ✅ Available |
+| 🗺️ [Map Migrator](tools/map-migrator/index.html) | Transform marker coordinates between maps using reference point alignment (Replace and Merge modes). | ✅ Available |
+| 📸 [Photo Finder](tools/photo-finder-ui/index.html) | Generate the Photo Finder CLI command and view its report/log in the browser. | ✅ Available |
+| 📦 [Organizer](tools/organizer-ui/index.html) | Generate the Organizer CLI command to build archives with export and original photos. | ✅ Available |
+| 🧪 [Test Runner](tests/test-runner.html) | Run all browser test suites (93 tests). | ✅ Available |
+| 🔄 Format Converter | Export to GeoJSON, CSV, KML. | ⏳ Planned |
+| ⚡ Batch Processor | Bulk operations on multiple maps. | ⏳ Planned |
+| 📊 Data Analyzer | Statistics and visualizations. | ⏳ Planned |
 
 #### 🗺️ Map Migrator
 Transform marker coordinates from one map to another using reference point alignment. Perfect for:
@@ -30,26 +45,32 @@ Transform marker coordinates from one map to another using reference point align
 - **Label/Description:** Match markers by text (case-insensitive)
 - **Coordinates:** Match within tolerance based on transformation quality (RMSE × 2.5)
 
-**Status:** Available  
-**Guide:** [Map Migrator Documentation](docs/map-migrator-guide.md) *(available after Phase 6)*
+### CLI Tools
 
-### Coming Soon
+Batch tools that need file system access (photo search, archive creation). Setup and shared utilities: [cli/README.md](cli/README.md).
 
-- **Format Converter** - Export to GeoJSON, CSV, KML
-- **Batch Processor** - Bulk operations on multiple maps
-- **Data Analyzer** - Statistics and visualizations
+| Tool | Description | Status |
+|------|-------------|--------|
+| 📸 [Photo Finder](cli/tools/photo-finder/README.md) | Read-only scan for original photos referenced in an export; reports missing photos and writes manifests/logs. | ✅ Complete |
+| 📦 [Organizer](cli/tools/organizer/README.md) | Copy export and photos into an archive (`by-map`, `by-marker`, `by-date`, `categorized`, `flat`), optionally with an `index.html`. | 🔄 Implemented, testing pending |
+| 🔄 Export Transformer | Universal selection/action tool for exports (remove photos, extract photos, rename, set metadata). | ⏳ Planned (Phase 7C) |
 
 ---
 
 ## Requirements
 
-### System Requirements
+### Desktop & Browser
 - **Desktop/Laptop Computer** with 1280px+ screen width
 - **Mouse and Keyboard** (touch input not supported)
 - **Modern Web Browser:**
   - Chrome/Edge 90+
   - Firefox 88+
   - Safari 14+
+- **Node.js or Python** to serve the files locally (see [Quick Start](#quick-start)); ES modules do not work over `file://`
+
+### Command Line
+- **Node.js 18+** ([download](https://nodejs.org/))
+- Dependencies are installed with `npm install` inside `cli/`
 
 ### Usage Context
 These are **desktop-only** tools designed for occasional workstation use. For day-to-day field operations, use the main SnapSpot PWA on mobile devices.
@@ -58,65 +79,57 @@ These are **desktop-only** tools designed for occasional workstation use. For da
 
 ## Quick Start
 
-### Download & Launch (Easiest Method)
-
-1. **Download the latest release:**
-   - Visit [Releases](https://github.com/NielsIH/SnapSpot-Utils/releases)
-   - Download `snapspot-utils-v1.0.0.zip`
-   - Extract to your preferred location
-
-2. **Launch the utilities:**
-   - **Windows:** Double-click `START.bat`
-   - **Mac/Linux:** Run `./start.sh` (may need `chmod +x start.sh` first)
-   
-3. **Use the tools:**
-   - Browser opens automatically to `http://localhost:8081`
-   - Select a tool from the launcher page
-
-**What the launcher does:**
-- Auto-detects Node.js or Python on your system
-- Starts local HTTP server on port 8081
-- Opens your default browser automatically
-- Shows clear error messages if no server runtime found
-
----
-
-## Getting Started
-
-**📘 Full Guide:** [Running Locally Documentation](docs/RUNNING_LOCALLY.md)
-
-### Option 1: One-Click Launcher (Recommended)
-
-Download a release and use `START.bat` (Windows) or `start.sh` (Mac/Linux). See [Quick Start](#quick-start) above.
-
-### Option 2: Manual Server Start
-
-If you prefer manual control or are running from a git clone:
+### 1. Get the code
 
 ```bash
-# Navigate to the snapspot-utils directory
-cd snapspot-utils
-
-# Start a local HTTP server (Node.js)
-# Use port 8081 to avoid conflicts with main SnapSpot PWA service worker
-npx http-server -p 8081 --cors
-
-# OR use Python
-python -m http.server 8081
-
-# Open in your browser
-# http://localhost:8081
+git clone https://github.com/NielsIH/SnapSpot-Utils.git
+cd SnapSpot-Utils
 ```
 
-The index page will show all available utilities. Click on a tile to launch a tool.
+There are no packaged release archives yet, so run from the cloned folder (or download the ZIP from GitHub).
 
-### Option 3: Hosted Version *(future)*
+### 2. Launch the browser tools (one-click)
 
-Visit the hosted utilities site (URL TBD after deployment).
+- **Windows:** Double-click `START.bat`
+- **Mac/Linux:** Run `./start.sh` (may need `chmod +x start.sh` first)
+
+The launcher:
+- Auto-detects Node.js or Python on your system
+- Starts a local HTTP server on port 8081 (port 8080 would collide with the main SnapSpot PWA service worker)
+- Opens `http://localhost:8081` in your default browser
+- Shows a clear error message if neither runtime is installed
+
+### 3. Alternative: start a server manually
+
+```bash
+# Node.js
+npx http-server -p 8081 --cors
+
+# OR Python
+python -m http.server 8081
+
+# Then open http://localhost:8081
+```
+
+A server is required because the tools use ES modules, which browsers refuse to load over `file://`.
+
+### 4. Set up the CLI tools (optional)
+
+The CLI tools are separate from the browser launcher and need Node.js 18+:
+
+```bash
+cd cli
+npm install
+npm run photo-finder   # or: npm run organizer
+```
+
+See [cli/README.md](cli/README.md) for all tools and options.
+
+**📘 Full guide:** [docs/RUNNING_LOCALLY.md](docs/RUNNING_LOCALLY.md)
 
 ---
 
-## Quick Start: Map Migrator
+## Using Map Migrator
 
 1. **Export from SnapSpot**
    - Open SnapSpot PWA
@@ -124,7 +137,7 @@ Visit the hosted utilities site (URL TBD after deployment).
    - Export map with markers you want to migrate
 
 2. **Launch Map Migrator**
-   - Open `tools/map-migrator/index.html`
+   - Select the Map Migrator tile in the launcher (or open `http://localhost:8081/tools/map-migrator/index.html`)
 
 3. **Load Files**
    - Drag your SnapSpot export JSON to "Source Map"
@@ -162,26 +175,35 @@ Visit the hosted utilities site (URL TBD after deployment).
 ```
 snapspot-utils/
 ├── START.bat               # Windows launcher script
-├── start.sh                # Mac/Linux launcher script  
+├── start.sh                # Mac/Linux launcher script
 ├── index.html              # Tool selector page
-├── shared/                 # Reusable components
-│   ├── styles/            # Common CSS variables
-│   └── utils/             # Shared JavaScript modules
-├── core/                  # Business logic
-│   └── transformation/    # Coordinate math (affine transforms)
-├── lib/                   # Shared SnapSpot libraries (synced from main repo)
-│   ├── snapspot-data/     # Data operations (parse, write, validate, merge)
-│   ├── snapspot-image/    # Image utilities (conversion, hashing)
-│   └── snapspot-storage/  # Storage integration
-├── tools/                # Individual tools
-│   └── map-migrator/     # Map migration tool
-└── docs/                 # Documentation
+├── shared/                 # Reusable browser components
+│   ├── styles/             # CSS variables and common styles
+│   ├── utils/              # Canvas, file loader, config manager
+│   └── test-framework.js   # Browser test runner infrastructure
+├── core/                   # Utilities-specific business logic
+│   ├── transformation/     # Coordinate math (affine transforms, validation)
+│   └── formats/snapspot/   # Export parser, writer, validator
+├── lib/                    # Shared SnapSpot libraries (synced from main repo)
+│   ├── snapspot-data/      # Data operations (parse, write, validate, merge, split)
+│   ├── snapspot-image/     # Image utilities (conversion, hashing)
+│   └── snapspot-storage/   # Storage integration
+├── cli/                    # Node.js CLI suite
+│   ├── shared/             # CLI helpers (file finder, export I/O, reports)
+│   └── tools/              # photo-finder, organizer
+├── tools/                  # Browser tools
+│   ├── config/             # Path configuration (localStorage)
+│   ├── map-migrator/       # Map migration tool
+│   ├── photo-finder-ui/    # Photo Finder command builder
+│   └── organizer-ui/       # Organizer command builder
+├── tests/                  # Combined browser test runner
+└── docs/                   # Documentation
 ```
 
 **Design Principles:**
 - **Modular:** Clean separation between tools and core logic
-- **Shared Libraries:** Uses refactored SnapSpot libraries from `lib/` directory
-- **Privacy-First:** All processing in-browser, no data uploaded
+- **Zero Duplication:** Browser tools and CLI tools both wrap the same `lib/` modules
+- **Privacy-First:** All processing in-browser or on your machine, no data uploaded
 - **Standalone:** No build process, just open HTML files
 - **Extensible:** Easy to add new tools and formats
 
@@ -209,14 +231,26 @@ For sync procedures, see [CONTRIBUTING.md](CONTRIBUTING.md#syncing-lib-from-main
 ## Documentation
 
 ### For Users
-- **Map Migrator Guide:** [docs/map-migrator-guide.md](docs/map-migrator-guide.md) *(Phase 6)*
-- **Troubleshooting:** [docs/map-migrator-guide.md#troubleshooting](docs/map-migrator-guide.md#troubleshooting) *(Phase 6)*
+- **Running Locally:** [docs/RUNNING_LOCALLY.md](docs/RUNNING_LOCALLY.md)
+- **Troubleshooting:** [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
+- **Map Migrator walkthrough:** [Using Map Migrator](#using-map-migrator)
+- **CLI tools:** [cli/README.md](cli/README.md)
 
 ### For Developers
 - **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **Technical Specs:** [docs/SPECIFICATIONS.md](docs/SPECIFICATIONS.md)
 - **Implementation Plan:** [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)
-- **Running Locally:** [docs/RUNNING_LOCALLY.md](docs/RUNNING_LOCALLY.md)
+- **Phase Workflow:** [docs/WORKFLOW.md](docs/WORKFLOW.md)
+- **Testing Guide:** [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md)
+- **CSS System:** [docs/CSS_SYSTEM.md](docs/CSS_SYSTEM.md)
+
+### Phase Documents
+- **Phases 1-4:** [1](docs/IMPLEMENTATION_PHASE_1.md) · [2](docs/IMPLEMENTATION_PHASE_2.md) · [3](docs/IMPLEMENTATION_PHASE_3.md) · [4](docs/IMPLEMENTATION_PHASE_4.md)
+- **Phase 5 (Migration Tool Logic):** [docs/IMPLEMENTATION_PHASE_5.md](docs/IMPLEMENTATION_PHASE_5.md)
+- **Phase 6 (Testing & Polish):** [docs/IMPLEMENTATION_PHASE_6.md](docs/IMPLEMENTATION_PHASE_6.md)
+- **Phase 7 (CLI overview):** [docs/IMPLEMENTATION_PHASE_7.md](docs/IMPLEMENTATION_PHASE_7.md)
+  - [7A CLI Foundation](docs/PHASE_7A_CLI_FOUNDATION.md) · [7B Photo Finder](docs/PHASE_7B_PHOTO_FINDER.md) · [7C Export Transformer](docs/PHASE_7C_EXPORT_TRANSFORMER.md) · [7D Organizer](docs/PHASE_7D_ORGANIZER.md) · [7E Testing & Polish](docs/PHASE_7E_TESTING_POLISH.md)
+- **Browser Configuration System:** [docs/PHASE_BROWSER_CONFIG.md](docs/PHASE_BROWSER_CONFIG.md)
 
 ---
 
@@ -251,37 +285,23 @@ For detailed troubleshooting guidance, see the full [Troubleshooting Guide](docs
 
 ## Development Status
 
-### Current Phase: Phase 4 Complete ✅ → Phase 5 Next ⏳
+| Phase | Scope | Status |
+|-------|-------|--------|
+| 1 | Core transformation (affine math, quality metrics) | ✅ Complete - 44 tests |
+| 2 | SnapSpot format handlers (parser, writer, validator) | ✅ Complete - 22 tests |
+| 3 | Shared utilities (canvas, file loader, CSS) | ✅ Complete - 27 tests |
+| 4 | UI foundation (launcher, Map Migrator layout) | ✅ Complete |
+| 5 | Map Migrator logic (replace/merge, duplicate detection, export) | 🔄 Implemented - manual testing pending |
+| 6 | Map Migrator testing, polish, user guide | ⏳ Pending |
+| 7A | CLI foundation & shared utilities | ✅ Complete |
+| 7B | Photo Finder CLI | ✅ Complete |
+| 7C | Export Transformer | ⏳ Planned |
+| 7D | Organizer CLI | 🔄 Implemented - testing pending |
+| 7E | CLI testing & polish | ⏳ Planned |
+| — | Browser configuration system | ✅ Complete |
 
-- [x] Feature branch created
-- [x] Project structure defined
-- [x] Architecture documented
-- [x] Implementation plan created
-- [x] **Phase 1: Core Transformation ✅ COMPLETE**
-  - [x] Linear algebra utilities
-  - [x] Affine transformation calculation
-  - [x] Transform validation & quality metrics
-  - [x] Unit tests with browser-based test runner (44 tests)
-- [x] **Phase 2: Format Handlers ✅ COMPLETE**
-  - [x] SnapSpot export parser
-  - [x] Writer for migrated exports
-  - [x] Validation utilities
-  - [x] Integration tests (22 tests)
-- [x] **Phase 3: Shared Utilities ✅ COMPLETE**
-  - [x] Canvas rendering with pan/zoom
-  - [x] File loading utilities
-  - [x] CSS framework and variables
-  - [x] Unit tests (27 tests)
-- [x] **Phase 4: UI Foundation ✅ COMPLETE**
-  - [x] Suite landing page with desktop warning
-  - [x] Map Migrator HTML structure
-  - [x] Dual-canvas layout with responsive design
-  - [x] Tool-specific CSS styling (973 lines)
-- [ ] Phase 5: Migration Tool Logic (next)
-- [ ] Phase 6: Testing & Polish
-
-**Total Tests:** 93 tests passing across 3 phases  
-**Estimated Completion:** 5-7 days remaining
+**Browser tests:** 93 passing (44 + 22 + 27)  
+**CLI tests:** manual verification only; no automated CLI test suite yet
 
 ---
 
@@ -292,6 +312,7 @@ Contributions to SnapSpot Utilities are welcome! Please see [CONTRIBUTING.md](CO
 ### Quick Guidelines
 
 - **lib/ Directory:** Do not modify directly - synced from [main SnapSpot repo](https://github.com/NielsIH/SnapSpot)
+- **CLI tools:** Keep them thin wrappers around `lib/`; see [cli/README.md](cli/README.md)
 - **Code Style:** Follow JavaScript Standard Style (run `npm run lint:fix`)
 - **Testing:** Add/update tests for new features (run `tests/test-runner.html`)
 - **Documentation:** Update README.md and CHANGELOG.md for user-facing changes
@@ -314,7 +335,7 @@ For details on:
 
 ## Privacy & Security
 
-- **No Server:** All processing happens in your browser
+- **No Server:** All processing happens in your browser (or locally via the CLI)
 - **No Upload:** Your data never leaves your computer
 - **No Tracking:** No analytics or telemetry
 - **Local Only:** All files stay on your device
